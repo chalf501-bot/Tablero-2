@@ -1,0 +1,8 @@
+{
+  "name": "Remix Tablero de Citas y Entregas Nissan",
+  "description": "Tablero colaborativo en tiempo real de citas de servicio y entregas con conos, con rol de proyector y editores múltiples y tolerancia de 20 minutos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

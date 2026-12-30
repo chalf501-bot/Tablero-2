@@ -1,0 +1,58 @@
+{
+  "principal": {
+    "boardId": "principal",
+    "fecha": "2026-12-29",
+    "citas": [],
+    "reprog": [],
+    "entregas": {},
+    "pub": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "sound": 1,
+    "entW": 0.34,
+    "updatedAt": 1798562953199,
+    "lastPurgeCutoff": "2026-12-29",
+    "removedCones": {},
+    "removedCitas": {},
+    "notifications": [],
+    "sentReminders": {},
+    "dismissedNotifications": {},
+    "specialDeliveriesDates": {},
+    "customSchedules": {},
+    "whatsappDirectory": [
+      {
+        "id": "wa-editor-3",
+        "name": "Beatriz",
+        "phone": "9984017468",
+        "editorId": "editor-3",
+        "updatedAt": 1798469568853
+      },
+      {
+        "id": "wa-editor-1",
+        "name": "Feliciana",
+        "phone": "2411152590",
+        "editorId": "editor-1",
+        "updatedAt": 1798469568853
+      },
+      {
+        "id": "wa-editor-4",
+        "name": "Bryan",
+        "phone": "2411470960",
+        "editorId": "editor-4",
+        "updatedAt": 1798469568853
+      },
+      {
+        "id": "wa-editor-2",
+        "name": "Orlando",
+        "phone": "2462421027",
+        "editorId": "editor-2",
+        "updatedAt": 1798469568853
+      }
+    ]
+  }
+}

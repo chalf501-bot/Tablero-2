@@ -1,0 +1,382 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateIso(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'chalf501@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoardOwner(boardId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/boards/$(boardId)) &&
+        get(/databases/$(database)/documents/boards/$(boardId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidPubList(pub) {
+      return pub is list &&
+        pub.size() == 7 &&
+        pub[0] is number && pub[0] == 1 &&
+        pub[1] is number && (pub[1] == 0 || pub[1] == 1) &&
+        pub[2] is number && (pub[2] == 0 || pub[2] == 1) &&
+        pub[3] is number && (pub[3] == 0 || pub[3] == 1) &&
+        pub[4] is number && (pub[4] == 0 || pub[4] == 1) &&
+        pub[5] is number && (pub[5] == 0 || pub[5] == 1) &&
+        pub[6] is number && (pub[6] == 0 || pub[6] == 1) &&
+        (pub[6] == 0 || pub[3] == 0);
+    }
+
+    function isValidBoardBackupMeta(data) {
+      return data.keys().hasAll([
+          'boardId', 'ownerId', 'fecha', 'pub', 'sound', 'entW',
+          'sourceUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'boardId', 'ownerId', 'fecha', 'pub', 'sound', 'entW',
+          'customSchedules', 'specialDeliveriesDates', 'reprog',
+          'coneCount', 'citaCount', 'sourceUpdatedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.boardId is string && data.boardId.size() >= 1 && data.boardId.size() <= 64 &&
+        data.boardId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidDateIso(data.fecha) &&
+        isValidPubList(data.pub) &&
+        data.sound is number && (data.sound == 0 || data.sound == 1) &&
+        data.entW is number && data.entW >= 0.15 && data.entW <= 0.75 &&
+        (!('customSchedules' in data) || (data.customSchedules is map && data.customSchedules.size() <= 120)) &&
+        (!('specialDeliveriesDates' in data) || (data.specialDeliveriesDates is map && data.specialDeliveriesDates.size() <= 120)) &&
+        (!('reprog' in data) || (data.reprog is list && data.reprog.size() <= 200)) &&
+        (!('coneCount' in data) || (data.coneCount is number && data.coneCount >= 0 && data.coneCount <= 10000)) &&
+        (!('citaCount' in data) || (data.citaCount is number && data.citaCount >= 0 && data.citaCount <= 10000)) &&
+        data.sourceUpdatedAt is number && data.sourceUpdatedAt >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConeRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'fecha', 'slot', 'coneId', 'cone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'fecha', 'slot', 'coneId', 'cone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidDateIso(data.fecha) &&
+        data.slot is string && data.slot.size() >= 4 && data.slot.size() <= 8 &&
+        data.coneId is string && data.coneId.size() >= 1 && data.coneId.size() <= 160 &&
+        data.cone is map && data.cone.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTombstoneRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'key', 'deletedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'key', 'deletedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.key is string && data.key.size() >= 1 && data.key.size() <= 200 &&
+        data.deletedAt is number && data.deletedAt >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDailyOrderDay(data) {
+      return data.keys().hasAll([
+          'ownerId', 'fecha', 'records', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'fecha', 'records', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        isValidDateIso(data.fecha) &&
+        data.records is map && data.records.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCitaRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'citaId', 'fecha', 'data', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'citaId', 'fecha', 'data', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.citaId is string && data.citaId.size() >= 1 && data.citaId.size() <= 160 &&
+        isValidDateIso(data.fecha) &&
+        data.data is map && data.data.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'notifId', 'fecha', 'data', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'notifId', 'fecha', 'data', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.notifId is string && data.notifId.size() >= 1 && data.notifId.size() <= 200 &&
+        isValidDateIso(data.fecha) &&
+        data.data is map && data.data.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContacts(data) {
+      return data.keys().hasAll([
+          'ownerId', 'contacts', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'contacts', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.contacts is list && data.contacts.size() <= 100 &&
+        (data.contacts.size() == 0 || data.contacts[0] is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Minimal startup connectivity check
+    match /test/connection {
+      allow get: if isVerifiedUser();
+    }
+
+    // Admin registry (read-only from client; managed out-of-band)
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && request.auth.uid == adminUid;
+    }
+
+    // Board backup root document
+    match /boards/{boardId} {
+      allow get: if isVerifiedUser() && isValidId(boardId) && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(boardId) &&
+        isValidBoardBackupMeta(incoming()) &&
+        incoming().boardId == boardId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(boardId) &&
+        isValidBoardBackupMeta(incoming()) &&
+        incoming().boardId == existing().boardId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fecha', 'pub', 'sound', 'entW', 'customSchedules', 'specialDeliveriesDates',
+          'reprog', 'coneCount', 'citaCount', 'sourceUpdatedAt', 'updatedAt'
+        ]) &&
+        (isAdmin() || existing().ownerId == request.auth.uid);
+
+      allow delete: if isVerifiedUser() && isValidId(boardId) && isAdmin();
+
+      // Active cones backup subcollection
+      match /cones/{coneId} {
+        allow get: if isVerifiedUser() && isValidId(boardId) && isValidId(coneId) && (isAdmin() || isBoardOwner(boardId));
+        allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(coneId) &&
+          isValidConeRecord(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(coneId) &&
+          isValidConeRecord(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().coneId == existing().coneId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fecha', 'slot', 'cone', 'updatedAt'
+          ]) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isValidId(coneId) && (isAdmin() || isBoardOwner(boardId));
+      }
+
+      // Deleted cone tombstones subcollection
+      match /tombstones/{tombstoneId} {
+        allow get: if isVerifiedUser() && isValidId(boardId) && isValidId(tombstoneId) && (isAdmin() || isBoardOwner(boardId));
+        allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(tombstoneId) &&
+          isValidTombstoneRecord(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(tombstoneId) &&
+          isValidTombstoneRecord(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().key == existing().key &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['deletedAt', 'updatedAt']) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isValidId(tombstoneId) && (isAdmin() || isBoardOwner(boardId));
+      }
+
+      // Independent daily order ledger subcollection
+      match /dailyOrders/{dateIso} {
+        allow get: if isVerifiedUser() && isValidId(boardId) && isValidDateIso(dateIso) && (isAdmin() || isBoardOwner(boardId));
+        allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidDateIso(dateIso) &&
+          isValidDailyOrderDay(incoming()) &&
+          incoming().fecha == dateIso &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidDateIso(dateIso) &&
+          isValidDailyOrderDay(incoming()) &&
+          incoming().fecha == existing().fecha &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['records', 'updatedAt']) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isValidDateIso(dateIso) && (isAdmin() || isBoardOwner(boardId));
+      }
+
+      // Appointments backup subcollection
+      match /citas/{citaId} {
+        allow get: if isVerifiedUser() && isValidId(boardId) && isValidId(citaId) && (isAdmin() || isBoardOwner(boardId));
+        allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(citaId) &&
+          isValidCitaRecord(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(citaId) &&
+          isValidCitaRecord(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().citaId == existing().citaId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fecha', 'data', 'updatedAt']) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isValidId(citaId) && (isAdmin() || isBoardOwner(boardId));
+      }
+
+      // Notification history backup subcollection
+      match /notifications/{notifId} {
+        allow get: if isVerifiedUser() && isValidId(boardId) && isValidId(notifId) && (isAdmin() || isBoardOwner(boardId));
+        allow list: if isVerifiedUser() && (isAdmin() || existing().ownerId == request.auth.uid);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(notifId) &&
+          isValidNotificationRecord(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidId(notifId) &&
+          isValidNotificationRecord(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().notifId == existing().notifId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['fecha', 'data', 'updatedAt']) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isValidId(notifId) && (isAdmin() || isBoardOwner(boardId));
+      }
+
+      // PII-isolated WhatsApp directory (admin or board owner only)
+      match /private/contacts {
+        allow get: if isVerifiedUser() && isValidId(boardId) && (isAdmin() || isBoardOwner(boardId));
+
+        allow create: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidPrivateContacts(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow update: if isVerifiedUser() &&
+          isValidId(boardId) &&
+          isValidPrivateContacts(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['contacts', 'updatedAt']) &&
+          (isAdmin() || isBoardOwner(boardId));
+
+        allow delete: if isVerifiedUser() && isValidId(boardId) && isAdmin();
+      }
+    }
+  }
+}

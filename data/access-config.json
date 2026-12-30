@@ -1,0 +1,46 @@
+{
+  "boards": {
+    "principal": {
+      "adminToken": "YOuPU8rDOxqmt4tdLZzhJYxocjDIK8k7",
+      "projectorToken": "0I31qq4pTzf4GRwnT3IpFJz4Vyc",
+      "controlistaToken": "S8CWKjm1fTv5c2riYtwH8kc57j4",
+      "editorTokens": {
+        "editor-1": "wM8dq7lnFROzlewX_oSPW9QXgdA",
+        "editor-2": "b5nC_tPlhzhSfsiRFEQdbAyk6KQ",
+        "editor-3": "OYXGmeDt2we8uvxpGApFxWX-IMs",
+        "editor-4": "uBe1FBUKYOCugIxF8Zu9yyxBlhM"
+      },
+      "editors": {
+        "editor-1": {
+          "id": "editor-1",
+          "name": "Feliciana",
+          "canPlaceCones": true,
+          "canUploadExcel": true,
+          "enabled": true
+        },
+        "editor-2": {
+          "id": "editor-2",
+          "name": "Orlando",
+          "canPlaceCones": true,
+          "canUploadExcel": false,
+          "enabled": true
+        },
+        "editor-3": {
+          "id": "editor-3",
+          "name": "Beatriz",
+          "canPlaceCones": true,
+          "canUploadExcel": true,
+          "enabled": true
+        },
+        "editor-4": {
+          "id": "editor-4",
+          "name": "Bryan",
+          "canPlaceCones": true,
+          "canUploadExcel": false,
+          "enabled": true
+        }
+      },
+      "projectorCanUploadExcel": false
+    }
+  }
+}

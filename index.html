@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tablero de Citas y Entregas Nissan</title>
+    <meta
+      name="description"
+      content="Tablero colaborativo en tiempo real de citas de servicio y entregas con conos para agencia Nissan."
+    />
+    <meta property="og:title" content="Tablero de Citas y Entregas Nissan" />
+    <meta
+      property="og:description"
+      content="Tablero colaborativo en tiempo real de citas de servicio y entregas con conos para agencia Nissan."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#bd1a2b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Citas Nissan" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="/manifest.webmanifest" id="pwa-manifest-link" />
+    <script>
+      (function () {
+        try {
+          var link = document.getElementById('pwa-manifest-link');
+          if (!link) return;
+          var start = location.pathname + location.search + (location.hash === '#publico' ? '#publico' : '');
+          if (start && start !== '/') {
+            link.setAttribute('href', '/manifest.webmanifest?start=' + encodeURIComponent(start));
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      #pwa-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #ffffff;
+        color: #1a1a1a;
+        font-family: Archivo, system-ui, Segoe UI, Arial, sans-serif;
+        transition: opacity 0.2s ease-out;
+      }
+      #pwa-splash.pwa-splash-hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #pwa-splash img {
+        width: 72px;
+        height: 72px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(26, 26, 26, 0.12);
+      }
+      #pwa-splash .pwa-splash-title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #pwa-splash .pwa-splash-sub {
+        font-size: 12px;
+        font-weight: 500;
+        color: #6b6b6b;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pwa-splash" aria-hidden="true">
+      <img src="/pwa-192x192.png" alt="" width="72" height="72" />
+      <div style="text-align:center">
+        <div class="pwa-splash-title">Tablero de Citas y Entregas</div>
+        <div class="pwa-splash-sub">Nissan · Servicio y Entregas</div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

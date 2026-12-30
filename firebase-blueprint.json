@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "BoardBackupMeta": {
+      "title": "BoardBackupMeta",
+      "description": "Metadata and configuration snapshot for a Nissan deliveries board.",
+      "type": "object",
+      "properties": {
+        "boardId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "pub": {
+          "type": "array",
+          "description": "7-element public display column visibility array."
+        },
+        "sound": {
+          "type": "number"
+        },
+        "entW": {
+          "type": "number"
+        },
+        "customSchedules": {
+          "type": "object"
+        },
+        "specialDeliveriesDates": {
+          "type": "object"
+        },
+        "reprog": {
+          "type": "array"
+        },
+        "coneCount": {
+          "type": "number"
+        },
+        "citaCount": {
+          "type": "number"
+        },
+        "sourceUpdatedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["boardId", "ownerId", "fecha", "pub", "sound", "entW", "sourceUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "ConeRecord": {
+      "title": "ConeRecord",
+      "description": "A single backed-up delivery cone record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8
+        },
+        "coneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "cone": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "fecha", "slot", "coneId", "cone", "createdAt", "updatedAt"]
+    },
+    "TombstoneRecord": {
+      "title": "TombstoneRecord",
+      "description": "Permanent deletion tombstone preventing deleted cones from resurrecting.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "deletedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "key", "deletedAt", "createdAt", "updatedAt"]
+    },
+    "DailyOrderDay": {
+      "title": "DailyOrderDay",
+      "description": "Independent daily order ledger preserving cargadas/trabajadas/pendientes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "records": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "fecha", "records", "createdAt", "updatedAt"]
+    },
+    "CitaRecord": {
+      "title": "CitaRecord",
+      "description": "A backed-up appointment record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "citaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "citaId", "fecha", "data", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "A backed-up delivery notification history record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "notifId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fecha": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "notifId", "fecha", "data", "createdAt", "updatedAt"]
+    },
+    "PrivateContacts": {
+      "title": "PrivateContacts",
+      "description": "PII-isolated WhatsApp contacts directory restricted to board owner or admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "contacts": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "contacts", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/boards/{boardId}": {
+      "schema": { "$ref": "#/entities/BoardBackupMeta" },
+      "description": "Board configuration and summary backup document."
+    },
+    "/boards/{boardId}/cones/{coneId}": {
+      "schema": { "$ref": "#/entities/ConeRecord" },
+      "description": "Active delivery cones backup subcollection."
+    },
+    "/boards/{boardId}/tombstones/{tombstoneId}": {
+      "schema": { "$ref": "#/entities/TombstoneRecord" },
+      "description": "Deleted cone tombstones subcollection."
+    },
+    "/boards/{boardId}/dailyOrders/{dateIso}": {
+      "schema": { "$ref": "#/entities/DailyOrderDay" },
+      "description": "Independent daily order ledger subcollection."
+    },
+    "/boards/{boardId}/citas/{citaId}": {
+      "schema": { "$ref": "#/entities/CitaRecord" },
+      "description": "Appointments backup subcollection."
+    },
+    "/boards/{boardId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "Notification history backup subcollection."
+    },
+    "/boards/{boardId}/private/contacts": {
+      "schema": { "$ref": "#/entities/PrivateContacts" },
+      "description": "PII-isolated WhatsApp directory for authorized admin/owner only."
+    }
+  }
+}

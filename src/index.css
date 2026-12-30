@@ -1,0 +1,1010 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #1a1a1a;
+  --mute: #6b6b6b;
+  --line: #e5e7eb;
+  --red: #c3002f;
+}
+
+html,
+body,
+#root {
+  background: var(--bg);
+  height: 100%;
+  color: var(--ink);
+  margin: 0;
+  font-family: Archivo, system-ui, Segoe UI, Arial, sans-serif;
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+a,
+[role='button'],
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.safe-app-shell {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .safe-app-shell {
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-left: max(1.75rem, env(safe-area-inset-left));
+    padding-right: max(1.75rem, env(safe-area-inset-right));
+  }
+}
+
+.safe-bottom-toast {
+  bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+}
+
+.overflow-y-auto,
+.overflow-auto {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.font-mono-tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.citas-container {
+  --gt: minmax(5.8em, 6.8em) minmax(0, 1.55fr) minmax(0, 1.4fr) minmax(6.2em, 7.6em) minmax(0, 1.9fr) minmax(0, 1.25fr);
+  container-type: inline-size;
+}
+
+.citas-cols,
+.citas-row {
+  grid-template-columns: var(--gt);
+  align-items: center;
+  column-gap: clamp(14px, 2cqw, 28px);
+  display: grid;
+}
+
+.citas-cols {
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 1rem 0.6rem;
+  font-size: clamp(11px, min(1.25cqw, 1.65vh), 15px);
+  font-weight: 600;
+}
+
+.citas-cols.with-gutter,
+.citas-scroll.with-gutter {
+  scrollbar-gutter: stable;
+}
+
+.citas-row {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: clamp(56px, 6.8vh, 86px);
+  padding: 0.68rem 1rem;
+  font-size: clamp(12.5px, min(1.38cqw, 1.95vh), 20px);
+  transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.citas-row > * {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.citas-row .hora {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  font-family: Archivo, system-ui, Segoe UI, Arial, sans-serif;
+  font-size: 1.18em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.citas-row .cli,
+.citas-row .veh,
+.citas-row .srv {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.38;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.citas-row .ase {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.38;
+  overflow: hidden;
+}
+
+.citas-row .veh-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 0;
+  line-height: 1.25;
+  overflow: visible;
+}
+
+.citas-row .veh-model {
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.citas-row .veh-color-line {
+  font-size: 0.86em;
+  font-weight: 500;
+  color: #5a5a5a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.citas-row .placa {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  font-family: Archivo, system-ui, Segoe UI, Arial, sans-serif;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.citas-row.past {
+  color: #8b8f98;
+  background-color: #f3f4f6;
+}
+
+.citas-row.past .hora,
+.citas-row.past .placa,
+.citas-row.past .veh-color-line {
+  color: #8b8f98;
+}
+
+.citas-row.next {
+  background-color: #fdf3f5;
+  box-shadow: inset 0 1px #c3002f40, inset 0 -1px #c3002f40;
+}
+
+.citas-row.next .hora {
+  color: var(--red);
+}
+
+@keyframes appt-ring {
+  0%,
+  100% {
+    background-color: #fff;
+  }
+  50% {
+    background-color: #ffd3dc;
+  }
+}
+
+.citas-row.ring {
+  animation: 1s ease-in-out 12 appt-ring;
+}
+
+@container (width <= 640px) {
+  .citas-cols {
+    display: none;
+  }
+  .citas-row {
+    grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'h c v'
+      'h s s'
+      'h p a';
+    align-items: start;
+    gap: 0.6em 1.1em;
+    padding: 0.95em 1rem;
+    font-size: clamp(13px, min(2.4cqw, 2.3vh), 18px);
+  }
+  .citas-row > * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+  .citas-row .cli,
+  .citas-row .veh,
+  .citas-row .srv,
+  .citas-row .ase {
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    display: block;
+  }
+  .citas-row > [data-col='0'] {
+    grid-area: h;
+  }
+  .citas-row > [data-col='1'] {
+    grid-area: c;
+  }
+  .citas-row > [data-col='2'] {
+    grid-area: v;
+  }
+  .citas-row > [data-col='3'],
+  .citas-row > [data-col='6'] {
+    grid-area: p;
+  }
+  .citas-row > [data-col='4'] {
+    grid-area: s;
+  }
+  .citas-row > [data-col='5'] {
+    grid-area: a;
+  }
+  .citas-row > [data-label]::before {
+    content: attr(data-label);
+    color: var(--mute);
+    margin-bottom: 0.15em;
+    font-size: 0.72em;
+    font-weight: 600;
+    display: block;
+  }
+}
+
+@container (width <= 460px) {
+  .citas-row {
+    grid-template-columns: 5em minmax(0, 1fr);
+    grid-template-areas:
+      'h c'
+      'h v'
+      'h s'
+      'h p'
+      'h a';
+    gap: 0.5em 0.9em;
+  }
+}
+
+body.pub-mode .pub-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pub-mode .pub-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+@keyframes seasonal-snow-fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 20px), 52vh, 0) rotate(140deg);
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0) rotate(280deg);
+  }
+}
+
+@keyframes seasonal-star-pulse {
+  0%,
+  100% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.18) rotate(18deg);
+    opacity: 0.62;
+  }
+}
+
+@keyframes seasonal-twinkle {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes seasonal-santa-wave {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes seasonal-snowman-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes seasonal-hola-pop {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-1.8px) scale(1.04);
+  }
+}
+
+@keyframes seasonal-caravan-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes seasonal-trunk-swing {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.seasonal-flake {
+  position: absolute;
+  will-change: transform;
+  animation-name: seasonal-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.seasonal-star {
+  position: absolute;
+  will-change: transform, opacity;
+  animation-name: seasonal-star-pulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.seasonal-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-twinkle 1.8s ease-in-out infinite;
+}
+
+.seasonal-santa-wave {
+  transform-box: fill-box;
+  transform-origin: 12% 88%;
+  animation: seasonal-santa-wave 1.15s ease-in-out infinite;
+}
+
+.seasonal-snowman {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-snowman-sway 3.2s ease-in-out infinite;
+}
+
+.seasonal-hola {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: seasonal-hola-pop 2.3s ease-in-out infinite;
+}
+
+.seasonal-caravan-1 {
+  animation: seasonal-caravan-bob 1.9s ease-in-out infinite;
+}
+
+.seasonal-caravan-2 {
+  animation: seasonal-caravan-bob 1.9s ease-in-out -0.6s infinite;
+}
+
+.seasonal-caravan-3 {
+  animation: seasonal-caravan-bob 1.9s ease-in-out -1.2s infinite;
+}
+
+.seasonal-trunk {
+  transform-box: fill-box;
+  transform-origin: 15% 15%;
+  animation: seasonal-trunk-swing 2.4s ease-in-out infinite;
+}
+
+@keyframes seasonal-sleigh-glide {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes seasonal-elf-hop {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  45% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes seasonal-waddle {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes seasonal-nose-glow {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes seasonal-flame {
+  0%,
+  100% {
+    transform: scaleY(0.92) scaleX(1.04);
+  }
+  50% {
+    transform: scaleY(1.14) scaleX(0.94);
+  }
+}
+
+@keyframes seasonal-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes seasonal-scene-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.seasonal-sleigh {
+  animation: seasonal-sleigh-glide 2.8s ease-in-out infinite;
+}
+
+.seasonal-elf-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: seasonal-elf-hop 1.4s ease-in-out infinite;
+}
+
+.seasonal-elf-hop-delay {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: seasonal-elf-hop 1.4s ease-in-out -0.7s infinite;
+}
+
+.seasonal-waddle {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-waddle 1.6s ease-in-out infinite;
+}
+
+.seasonal-waddle-delay {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-waddle 1.6s ease-in-out -0.8s infinite;
+}
+
+.seasonal-nose-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-nose-glow 1.35s ease-in-out infinite;
+}
+
+.seasonal-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: seasonal-flame 0.85s ease-in-out infinite;
+}
+
+.seasonal-nod {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: seasonal-nod 2.6s ease-in-out infinite;
+}
+
+.seasonal-scene-enter {
+  animation: seasonal-scene-fade 0.65s ease-out both;
+}
+
+/* --- Playful poses & interactions for the 10 rotating Christmas scenes --- */
+
+@keyframes seasonal-belly-laugh {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  25% { transform: translateY(-2.4px) scale(1.03, 0.97); }
+  50% { transform: translateY(0px) scale(0.99, 1.02); }
+  75% { transform: translateY(-1.6px) scale(1.02, 0.98); }
+}
+
+@keyframes seasonal-hat-tip {
+  0%, 70%, 100% { transform: translateY(0px) rotate(0deg); }
+  82% { transform: translateY(-4.5px) rotate(-14deg); }
+  92% { transform: translateY(-1px) rotate(6deg); }
+}
+
+@keyframes seasonal-twig-wave {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes seasonal-gallop {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  30% { transform: translateY(-5px) rotate(5deg); }
+  65% { transform: translateY(-1.5px) rotate(-2deg); }
+}
+
+@keyframes seasonal-leg-swing-a {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes seasonal-leg-swing-b {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes seasonal-sparkle-trail {
+  0% { transform: translateX(0px) scale(1); opacity: 0.95; }
+  100% { transform: translateX(-18px) scale(0.25); opacity: 0; }
+}
+
+@keyframes seasonal-toss-arc {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  25% { transform: translate(24px, -22px) rotate(120deg); }
+  50% { transform: translate(48px, 0px) rotate(240deg); }
+  75% { transform: translate(24px, -20px) rotate(320deg); }
+  100% { transform: translate(0px, 0px) rotate(360deg); }
+}
+
+@keyframes seasonal-lid-pop {
+  0%, 60%, 100% { transform: translateY(0px) rotate(0deg); }
+  72% { transform: translateY(-6.5px) rotate(-12deg); }
+  84% { transform: translateY(-2px) rotate(7deg); }
+}
+
+@keyframes seasonal-elf-dance {
+  0%, 100% { transform: translateY(0px) rotate(-6deg); }
+  25% { transform: translateY(-4.5px) rotate(0deg); }
+  50% { transform: translateY(0px) rotate(6deg); }
+  75% { transform: translateY(-3px) rotate(0deg); }
+}
+
+@keyframes seasonal-elf-dance-alt {
+  0%, 100% { transform: translateY(-3px) rotate(6deg); }
+  25% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4.5px) rotate(-6deg); }
+  75% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes seasonal-reindeer-bow {
+  0%, 100% { transform: rotate(0deg) translateY(0px); }
+  35% { transform: rotate(10deg) translateY(2px); }
+  55% { transform: rotate(13deg) translateY(3px); }
+  80% { transform: rotate(-4deg) translateY(-2px); }
+}
+
+@keyframes seasonal-tail-wag {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes seasonal-gift-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-9deg); }
+  36% { transform: rotate(9deg); }
+  54% { transform: rotate(-5deg); }
+  72% { transform: rotate(4deg); }
+}
+
+@keyframes seasonal-nose-ring {
+  0% { transform: scale(0.7); opacity: 0.75; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes seasonal-snowball-arc {
+  0% { transform: translate(0px, 0px) scale(1); }
+  25% { transform: translate(19px, -18px) scale(1.08); }
+  50% { transform: translate(38px, 3px) scale(1); }
+  75% { transform: translate(19px, -16px) scale(0.95); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+@keyframes seasonal-broom-swish {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes seasonal-penguin-jump {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  18% { transform: translateY(1px) scaleY(0.92); }
+  45% { transform: translateY(-8px) scaleY(1.06); }
+  75% { transform: translateY(-1px) scaleY(0.97); }
+}
+
+@keyframes seasonal-flap-left {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(48deg); }
+}
+
+@keyframes seasonal-flap-right {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(-48deg); }
+}
+
+@keyframes seasonal-belly-slide {
+  0%, 100% { transform: translateX(-10px) translateY(0px) rotate(-2deg); }
+  45% { transform: translateX(16px) translateY(-1.5px) rotate(3deg); }
+  55% { transform: translateX(16px) translateY(0px) rotate(0deg); }
+  90% { transform: translateX(-10px) translateY(-1px) rotate(-3deg); }
+}
+
+@keyframes seasonal-bear-sip {
+  0%, 55%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  72%, 85% { transform: translate(-6px, -10px) rotate(-24deg); }
+}
+
+@keyframes seasonal-steam-rise {
+  0% { transform: translateY(2px) scaleX(0.9); opacity: 0; }
+  30% { opacity: 0.78; }
+  100% { transform: translateY(-11px) scaleX(1.2); opacity: 0; }
+}
+
+@keyframes seasonal-ear-wiggle {
+  0%, 75%, 100% { transform: rotate(0deg); }
+  84% { transform: rotate(-16deg); }
+  92% { transform: rotate(10deg); }
+}
+
+@keyframes seasonal-bell-ring {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes seasonal-lamp-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes seasonal-peek-up {
+  0%, 100% { transform: translateY(5px); }
+  40%, 65% { transform: translateY(-4.5px); }
+}
+
+@keyframes seasonal-wagon-roll {
+  0%, 100% { transform: translateX(-8px); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes seasonal-wheel-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes seasonal-cargo-jostle {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-2.4px) rotate(2.5deg); }
+}
+
+@keyframes seasonal-stocking-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes seasonal-ember-rise {
+  0% { transform: translate(0px, 0px) scale(1); opacity: 0.95; }
+  50% { transform: translate(3px, -10px) scale(0.8); opacity: 0.7; }
+  100% { transform: translate(-2px, -22px) scale(0.3); opacity: 0; }
+}
+
+@keyframes seasonal-kick-ball {
+  0%, 60%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  75% { transform: translate(11px, -7px) rotate(140deg); }
+  88% { transform: translate(5px, 0px) rotate(230deg); }
+}
+
+.seasonal-belly-laugh {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-belly-laugh 1.3s ease-in-out infinite;
+}
+
+.seasonal-hat-tip {
+  transform-box: fill-box;
+  transform-origin: 20% 90%;
+  animation: seasonal-hat-tip 3.6s ease-in-out infinite;
+}
+
+.seasonal-twig-wave {
+  transform-box: fill-box;
+  transform-origin: 95% 90%;
+  animation: seasonal-twig-wave 1.2s ease-in-out infinite;
+}
+
+.seasonal-gallop {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: seasonal-gallop 1.15s ease-in-out infinite;
+}
+
+.seasonal-leg-a {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: seasonal-leg-swing-a 0.7s ease-in-out infinite;
+}
+
+.seasonal-leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: seasonal-leg-swing-b 0.7s ease-in-out infinite;
+}
+
+.seasonal-sparkle-trail {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-sparkle-trail 1.4s ease-out infinite;
+}
+
+.seasonal-toss-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-toss-arc 2.4s ease-in-out infinite;
+}
+
+.seasonal-lid-pop {
+  transform-box: fill-box;
+  transform-origin: 15% 90%;
+  animation: seasonal-lid-pop 3s ease-in-out infinite;
+}
+
+.seasonal-elf-dance {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-elf-dance 1.1s ease-in-out infinite;
+}
+
+.seasonal-elf-dance-alt {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-elf-dance-alt 1.1s ease-in-out infinite;
+}
+
+.seasonal-reindeer-bow {
+  transform-box: fill-box;
+  transform-origin: 45% 90%;
+  animation: seasonal-reindeer-bow 2.8s ease-in-out infinite;
+}
+
+.seasonal-tail-wag {
+  transform-box: fill-box;
+  transform-origin: 90% 50%;
+  animation: seasonal-tail-wag 0.55s ease-in-out infinite;
+}
+
+.seasonal-gift-wobble {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: seasonal-gift-wobble 2.2s ease-in-out infinite;
+}
+
+.seasonal-nose-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-nose-ring 1.6s ease-out infinite;
+}
+
+.seasonal-snowball-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-snowball-arc 2.2s ease-in-out infinite;
+}
+
+.seasonal-broom-swish {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-broom-swish 1.9s ease-in-out infinite;
+}
+
+.seasonal-penguin-jump {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: seasonal-penguin-jump 1.35s ease-in-out infinite;
+}
+
+.seasonal-flap-left {
+  transform-box: fill-box;
+  transform-origin: 85% 20%;
+  animation: seasonal-flap-left 0.55s ease-in-out infinite;
+}
+
+.seasonal-flap-right {
+  transform-box: fill-box;
+  transform-origin: 15% 20%;
+  animation: seasonal-flap-right 0.55s ease-in-out infinite;
+}
+
+.seasonal-belly-slide {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: seasonal-belly-slide 3.2s ease-in-out infinite;
+}
+
+.seasonal-bear-sip {
+  transform-box: fill-box;
+  transform-origin: 70% 80%;
+  animation: seasonal-bear-sip 3.8s ease-in-out infinite;
+}
+
+.seasonal-steam-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-steam-rise 2.2s ease-out infinite;
+}
+
+.seasonal-ear-wiggle {
+  transform-box: fill-box;
+  transform-origin: 60% 80%;
+  animation: seasonal-ear-wiggle 3.1s ease-in-out infinite;
+}
+
+.seasonal-bell-ring {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: seasonal-bell-ring 0.6s ease-in-out infinite;
+}
+
+.seasonal-lamp-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: seasonal-lamp-sway 2.8s ease-in-out infinite;
+}
+
+.seasonal-peek-up {
+  animation: seasonal-peek-up 2.6s ease-in-out infinite;
+}
+
+.seasonal-wagon-roll {
+  animation: seasonal-wagon-roll 3.6s ease-in-out infinite;
+}
+
+.seasonal-wheel-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-wheel-spin 1.8s linear infinite;
+}
+
+.seasonal-cargo-jostle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: seasonal-cargo-jostle 0.9s ease-in-out infinite;
+}
+
+.seasonal-stocking-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: seasonal-stocking-sway 2.6s ease-in-out infinite;
+}
+
+.seasonal-ember-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-ember-rise 1.9s ease-out infinite;
+}
+
+.seasonal-kick-ball {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seasonal-kick-ball 2.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .citas-row.ring {
+    background-color: #ffd3dc;
+    animation: none;
+  }
+  .seasonal-flake,
+  .seasonal-star,
+  .seasonal-twinkle,
+  .seasonal-santa-wave,
+  .seasonal-snowman,
+  .seasonal-hola,
+  .seasonal-caravan-1,
+  .seasonal-caravan-2,
+  .seasonal-caravan-3,
+  .seasonal-trunk,
+  .seasonal-sleigh,
+  .seasonal-elf-hop,
+  .seasonal-elf-hop-delay,
+  .seasonal-waddle,
+  .seasonal-waddle-delay,
+  .seasonal-nose-glow,
+  .seasonal-flame,
+  .seasonal-nod,
+  .seasonal-scene-enter,
+  .seasonal-belly-laugh,
+  .seasonal-hat-tip,
+  .seasonal-twig-wave,
+  .seasonal-gallop,
+  .seasonal-leg-a,
+  .seasonal-leg-b,
+  .seasonal-sparkle-trail,
+  .seasonal-toss-arc,
+  .seasonal-lid-pop,
+  .seasonal-elf-dance,
+  .seasonal-elf-dance-alt,
+  .seasonal-reindeer-bow,
+  .seasonal-tail-wag,
+  .seasonal-gift-wobble,
+  .seasonal-nose-ring,
+  .seasonal-snowball-arc,
+  .seasonal-broom-swish,
+  .seasonal-penguin-jump,
+  .seasonal-flap-left,
+  .seasonal-flap-right,
+  .seasonal-belly-slide,
+  .seasonal-bear-sip,
+  .seasonal-steam-rise,
+  .seasonal-ear-wiggle,
+  .seasonal-bell-ring,
+  .seasonal-lamp-sway,
+  .seasonal-peek-up,
+  .seasonal-wagon-roll,
+  .seasonal-wheel-spin,
+  .seasonal-cargo-jostle,
+  .seasonal-stocking-sway,
+  .seasonal-ember-rise,
+  .seasonal-kick-ball {
+    animation: none;
+  }
+}
+
+
